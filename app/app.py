@@ -2,6 +2,7 @@ import streamlit as st
 from PIL import Image
 
 from prediction import predict_disease
+from disease_info import DISEASE_INFO
 
 # Page Configuration
 st.set_page_config(
@@ -67,15 +68,32 @@ if uploaded_file is not None:
 
 if st.button("🔍 Predict Disease"):
 
-    plant, disease, confidence = predict_disease(image)
+    plant, disease, confidence, class_name = predict_disease(image)
 
     st.success("Prediction Completed!")
 
     st.write("### 🌿 Predicted Plant")
     st.write(plant)
 
-    st.write("### 🌿 Predicted Disease")
+    st.write("### 🦠 Predicted Disease")
     st.write(disease)
 
     st.write("### 📊 Confidence")
     st.write(f"{confidence * 100:.2f}%")
+
+    info = DISEASE_INFO.get(class_name)
+
+    if info:
+
+        st.divider()
+
+        st.subheader("📝 Disease Description")
+        st.write(info["description"])
+
+        st.subheader("⚠️ Symptoms")
+        for symptom in info["symptoms"]:
+            st.write(f"• {symptom}")
+
+        st.subheader("🌱 Prevention Tips")
+        for tip in info["prevention"]:
+            st.write(f"• {tip}")

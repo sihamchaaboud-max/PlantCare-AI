@@ -85,12 +85,12 @@ def predict_disease(image):
 
     confidence = np.max(prediction)
 
-    prediction = CLASS_NAMES[predicted_class]
+    class_name = CLASS_NAMES[predicted_class]
 
-    parts = prediction.split("___")
+    parts = class_name.split("___")
 
     plant_name = parts[0]
 
     disease_name = parts[1].replace("_", " ")
 
-    return plant_name, disease_name, confidence
+    return plant_name, disease_name, confidence, class_name
