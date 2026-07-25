@@ -72,15 +72,23 @@ if st.button("🔍 Predict Disease"):
 
     st.success("Prediction Completed!")
 
-    st.write("### 🌿 Predicted Plant")
-    st.write(plant)
+    with st.container():
+        st.subheader("🌿 Prediction Results")
 
-    st.write("### 🦠 Predicted Disease")
+        col1, col2 = st.columns(2)
+
+    with col1:
+       st.markdown("##### 🌿 Plant")
+       st.write(plant)
+
+    with col2:
+       st.markdown("##### 📊 Confidence")
+       st.write(f"{confidence * 100:.2f}%")
+
+    st.markdown("##### 🦠 Disease")
     st.write(disease)
-
-    st.write("### 📊 Confidence")
-    st.write(f"{confidence * 100:.2f}%")
-
+        
+    # get information about disease   
     info = DISEASE_INFO.get(class_name)
 
     if info:
