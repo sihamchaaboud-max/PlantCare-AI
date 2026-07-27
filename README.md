@@ -111,7 +111,9 @@ PlantCare-AI/
 ├── requirements.txt
 └── .gitignore
 
-> **Note:** The `data/raw`,`data/processed` directory and `.venv/` are excluded from the GitHub repository using `.gitignore`. Users should download the dataset separately and create their own virtual environment before running the project.
+> **Note**
+
+> The `data/raw`,`data/processed` directory and `.venv/` are excluded from the GitHub repository using `.gitignore`. Users should download the dataset separately and create their own virtual environment before running the project.
 
 ```
 
@@ -210,7 +212,7 @@ The application will launch in your default web browser.
 
 ## 🌐 Live Demo
 
-> *(Deployment link will be added after deployment.)*
+> https://plantcare-ai-anshika.streamlit.app/
 
 ---
 
@@ -218,15 +220,20 @@ The application will launch in your default web browser.
 
 ### 🏠 Home Page
 
-> *(Screenshot will be added after deployment.)*
+> ![Home Page](assets/screenshots/home.png)
+
+### 📤 Upload Image
+
+> ![Uploaded image](assets/screenshots/upload-img.png)
+
 
 ### 🔍 Prediction Result
 
-> *(Screenshot will be added after deployment.)*
+> ![Prediction Results](assets/screenshots/prediction.png)
 
 ### 📖 Disease Information
 
-> *(Screenshot will be added after deployment.)*
+> ![Disease Information](assets/screenshots/disease-info.png)
 
 ---
 
@@ -234,7 +241,7 @@ The application will launch in your default web browser.
 
 | Plant | Disease | Confidence |
 |--------|----------|------------|
-| Apple | Apple Scab | 99.95% |
+| Tomato | Early Blight | 75.64%% |
 
 The application also provides:
 
