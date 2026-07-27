@@ -46,7 +46,9 @@ from pathlib import Path
 from PIL import Image
 
 # Load trained model
-MODEL_PATH = Path("models/best_model.keras")
+BASE_DIR = Path(__file__).resolve().parent.parent
+MODEL_PATH = BASE_DIR / "models" / "best_model.keras"
+
 model = tf.keras.models.load_model(MODEL_PATH)
 
 print("Model loaded successfully!")
