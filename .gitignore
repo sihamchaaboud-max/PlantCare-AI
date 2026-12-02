@@ -24,3 +24,8 @@ __pycache__/
 # Dataset
 data/raw/
 data/processed/
+data/
+venv/
+__pycache__/
+*.keras
+.ipynb_checkpoints/
