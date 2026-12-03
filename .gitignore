@@ -1,5 +1,7 @@
-# Virtual environment
+
+# Virtual environments
 .venv/
+venv/
 
 # Python cache
 __pycache__/
@@ -14,7 +16,7 @@ __pycache__/
 # macOS
 .DS_Store
 
-# Ignore all model files
+# Ignore model files
 *.keras
 *.h5
 
