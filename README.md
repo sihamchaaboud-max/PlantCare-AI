@@ -1,67 +1,77 @@
 # 🌿 PlantCare AI
 
-An AI-powered web application for detecting plant leaf diseases using Deep Learning. Users can upload a plant leaf image to instantly identify the disease, view the prediction confidence, and receive disease descriptions, symptoms, and prevention tips.
+An AI-powered web application for detecting tomato leaf diseases using Deep Learning. Users can upload or capture a leaf image to identify the disease, see the top predictions with their confidence, visualize where the model looked (Grad-CAM), and read disease descriptions, symptoms and prevention tips.
+
+> This project extends the original [PlantCare AI](https://github.com/Anshika-Gangwar/PlantCare-AI) by Anshika Gangwar (course assignment: improve an existing project).
 
 ---
 
 ## 📌 Project Overview
 
-Plant diseases significantly impact crop quality and agricultural productivity. Early disease detection helps farmers and growers take timely action to reduce crop losses.
+Plant diseases significantly impact crop quality and agricultural productivity. Early detection helps growers take timely action to reduce crop losses.
 
-**PlantCare AI** is a Deep Learning-based application built using **TensorFlow/Keras** and **Streamlit**. It uses a Convolutional Neural Network (CNN) trained on the **PlantVillage** dataset to classify plant leaf diseases.
+**PlantCare AI** is built with **TensorFlow/Keras** and **Streamlit**. The model is a **MobileNetV2** (transfer learning) trained on the **PlantVillage** dataset.
 
 ---
 
-## 🚀 Web Application
+## 🛠️ Our Contributions
 
-The application provides a simple and interactive web interface where users can:
+The work was split between two people.
 
-- Upload a plant leaf image
-- Predict the disease using a trained CNN model
-- View the confidence score
-- Read disease descriptions
-- Learn common symptoms
-- Get prevention tips
+### Person A: Model
+- Transfer learning with MobileNetV2
+- Data augmentation (flip, rotation, zoom, contrast, brightness)
+- Confidence threshold selection (`threshold.py`)
+- Before/after metrics comparison (see Model Performance)
+
+### Person B: Application and explainability
+| Improvement | Before | After |
+|---|---|---|
+| Image source | Upload only | Upload or camera |
+| Result | Single prediction | Top-3 predictions with probabilities |
+| Reliability | No warning | Low-confidence alert (threshold + gap between top classes) |
+| Explainability | None | Grad-CAM heatmap |
+| Out-of-domain images | A wrong diagnosis with high confidence | Rejected by a domain check |
+| Disease information | Always shown | Tabs, shown only when the result is reliable |
+| Supported plants list | Hard-coded | Generated from `class_names.json` |
+
+#### Out-of-domain detection
+The model only knows 10 tomato classes. Without a safeguard, a leaf from another plant can receive a wrong diagnosis with very high confidence (98.9 % observed on a non-tomato leaf). Two safeguards were added:
+
+1. **Green-pixel check**: rejects images that are clearly not leaf-like.
+2. **Feature-space similarity**: `build_reference.py` computes the centroid of each class from MobileNetV2 features. At inference, the image is rejected if its cosine similarity to the closest centroid is below a calibrated threshold (`DOMAIN_OFFSET` in `app/inference.py` fine-tunes it).
 
 ---
 
 ## ✨ Features
 
-- 🌿 Plant leaf disease detection
-- 🤖 CNN model built with TensorFlow/Keras
-- 📊 Prediction confidence score
-- 📖 Disease description
-- ⚠️ Disease symptoms
-- 🌱 Prevention recommendations
-- 🎨 Clean and user-friendly Streamlit interface
-- 📱 Responsive web application
+- 🌿 Tomato leaf disease detection
+- 📷 Image upload or camera capture
+- 🏆 Top-3 predictions with confidence
+- ⚠️ Low-confidence and out-of-domain alerts
+- 🔥 Grad-CAM heatmap
+- 📖 Disease description, symptoms and prevention tips
+- 🎨 Clean Streamlit interface
 
 ---
 
-## 🌱 Supported Plants
+## 🌱 Supported Plants and Classes
 
-PlantCare AI supports disease detection for the following plants:
+The current model supports **tomato** only, with **10 classes**:
 
-- Apple
-- Blueberry
-- Cherry
-- Corn (Maize)
-- Grape
-- Orange
-- Peach
-- Pepper Bell
-- Potato
-- Raspberry
-- Soybean
-- Squash
-- Strawberry
-- Tomato
-
-The trained model can classify **38 different plant disease classes**.
+- Bacterial spot
+- Early blight
+- Late blight
+- Leaf mold
+- Septoria leaf spot
+- Spider mites (two-spotted spider mite)
+- Target spot
+- Tomato yellow leaf curl virus
+- Tomato mosaic virus
+- Healthy
 
 > **Note**
-
-> This model is trained only on the PlantVillage dataset. Predictions are most reliable for plant species and diseases included in the training dataset.
+> Leaves from other plants are outside the model's knowledge. The app tries to reject them, but no heuristic is perfect.
 
 ---
 
@@ -69,13 +79,23 @@ The trained model can classify **38 different plant disease classes**.
 
 | Item | Details |
 |------|---------|
-| Model Architecture | Convolutional Neural Network (CNN) |
+| Architecture | MobileNetV2 (ImageNet weights) + GlobalAveragePooling + Dropout + Dense |
 | Framework | TensorFlow / Keras |
-| Input Image Size | 224 × 224 pixels |
-| Dataset | PlantVillage |
-| Plant Species | 14 |
-| Disease Classes | 38 |
-| Prediction Output | Plant Name, Disease Name & Confidence Score |
+| Input size | Defined by `IMG_SIZE` in `config.py` |
+| Preprocessing | Built into the model (`Rescaling` layer: 0-255 → [-1, 1]) |
+| Dataset | PlantVillage (tomato classes) |
+| Output | Plant name, disease name, confidence score |
+
+---
+
+## 📊 Model Performance
+
+| Model | Accuracy | Precision | Recall | F1-Score |
+|-------|----------|-----------|--------|----------|
+| Baseline CNN | [..] | [..] | [..] | [..] |
+| MobileNetV2 + augmentation | [..] | [..] | [..] | [..] |
+
+Detailed reports are in `reports/evaluation/`, and the confusion matrix is in `confusion_matrix.png`.
 
 ---
 
@@ -85,155 +105,109 @@ The trained model can classify **38 different plant disease classes**.
 PlantCare-AI/
 │
 ├── app/
-│   ├── app.py
-│   ├── prediction.py
-│   └── disease_info.py
+│   ├── app.py              # Streamlit interface
+│   ├── inference.py        # Preprocessing, top-3, confidence, domain check
+│   ├── gradcam.py          # Grad-CAM heatmap
+│   └── disease_info.py     # Descriptions, symptoms, prevention
 │
 ├── models/
-│   └── best_model.keras
+│   ├── best_model.keras
+│   ├── plantcare_mobilenetv2.keras
+│   └── reference_stats.npz # Out-of-domain reference statistics
 │
 ├── notebooks/
-│   ├── 01_dataset_analysis.ipynb
-│   ├── 02_data_preprocessing.ipynb
-│   ├── 03_model_building.ipynb
-│   └── 04_model_evaluation.ipynb
-│
 ├── reports/
-│   ├── evaluation/
-│   └── figures/
+├── assets/screenshots/
+├── data/                   # raw/ and processed/ are not versioned
 │
-├── data/
-│   ├── raw/
-│   ├── processed/
-│   └── metadata/
-│
-├── README.md
+├── config.py
+├── data.py
+├── model.py
+├── train.py
+├── threshold.py
+├── build_reference.py
+├── class_names.json
 ├── requirements.txt
-└── .gitignore
-
-> **Note**
-
-> The `data/raw`,`data/processed` directory and `.venv/` are excluded from the GitHub repository using `.gitignore`. Users should download the dataset separately and create their own virtual environment before running the project.
-
+└── README.md
 ```
 
----
-
-## 📊 Model Performance
-
-The CNN model was trained and evaluated using the PlantVillage dataset.
-
-**Evaluation Metrics**
-
-- Accuracy
-- Precision
-- Recall
-- F1-Score
-
-
----
-
-## 📚 Dataset
-
-This project uses the **PlantVillage Dataset**, which contains healthy and diseased leaf images across multiple crop species.
-
-Dataset includes:
-
-- 🌱 14 Plant Species
-- 🦠 38 Disease Classes
-- 🖼️ Thousands of labeled leaf images
-
----
-
-## 🛠️ Technologies Used
-
-- Python
-- TensorFlow
-- Keras
-- Streamlit
-- NumPy
-- Pillow
-- Matplotlib
-- Scikit-learn
-- Git
-- GitHub
+> **Note**
+> `data/raw`, `data/processed` and `.venv/` are excluded from the repository by `.gitignore`. Download the dataset separately and create your own virtual environment.
 
 ---
 
 ## 🚀 Installation
 
-### Clone the Repository
+Python 3.12 is recommended.
 
 ```bash
-git clone https://github.com/Anshika-Gangwar/PlantCare-AI.git
-```
-
-```bash
+git clone https://github.com/sihamchaaboud-max/PlantCare-AI.git
 cd PlantCare-AI
-```
-
-### Create a Virtual Environment
-
-```bash
 python -m venv .venv
 ```
 
-### Activate the Virtual Environment
-
-#### Windows
+Activate the virtual environment:
 
 ```bash
+# Windows
 .venv\Scripts\activate
-```
 
-#### Linux / macOS
-
-```bash
+# Linux / macOS
 source .venv/bin/activate
 ```
 
-### Install Dependencies
+Install the dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
+
+### Build the out-of-domain reference (once)
+
+Put the 10 tomato class folders (PlantVillage, color version) in `data/raw/`, then run:
+
+```bash
+python build_reference.py
+```
+
+This creates `models/reference_stats.npz`. Without this file, the app still works but skips the domain check.
 
 ---
 
 ## ▶️ Run the Application
 
 ```bash
-streamlit run app/app.py
+python -m streamlit run app/app.py
 ```
 
-The application will launch in your default web browser.
-
----
-
-## 🌐 Live Demo
-
-> https://plantcare-ai-anshika.streamlit.app/
+The application opens in your default web browser.
 
 ---
 
 ## 📸 Application Screenshots
 
 ### 🏠 Home Page
+![Home Page](assets/screenshots/home.png)
+![Home Page](assets/screenshots/home1.png)
+### 📷 Camera / Upload
+![Camera](assets/screenshots/camera.png)
 
-> ![Home Page](assets/screenshots/home.png)
+### 🔍 Prediction and Top-3
+![Prediction Results](assets/screenshots/result-top3.png)
 
-### 📤 Upload Image
+### 🔥 Grad-CAM
+![Grad-CAM](assets/screenshots/gradcam.png)
 
-> ![Uploaded image](assets/screenshots/upload-img.png)
+### ⚠️ Low-Confidence Alert
+![Low confidence](assets/screenshots/low-confidence.png)
 
-
-### 🔍 Prediction Result
-
-> ![Prediction Results](assets/screenshots/prediction.png)
+### 🚫 Out-of-Domain Image Rejected
+![Out of domain](assets/screenshots/out-of-domain.png)
 
 ### 📖 Disease Information
-
-> ![Disease Information](assets/screenshots/disease-info.png)
+![Disease Information](assets/screenshots/disease-info.png)
+![Disease Information](assets/screenshots/disease-info1.png)
+![Disease Information](assets/screenshots/disease-info2.png)
 
 ---
 
@@ -241,32 +215,31 @@ The application will launch in your default web browser.
 
 | Plant | Disease | Confidence |
 |--------|----------|------------|
-| Tomato | Early Blight | 75.64%% |
+| Tomato | Early Blight | 75.64% |
 
-The application also provides:
+---
 
-- Disease Description
-- Common Symptoms
-- Prevention Tips
+## ⚠️ Known Limitations
+
+- The model only knows 10 tomato classes.
+- The safeguards (green-pixel check, similarity threshold) are heuristics: unusual photos (background, lighting) may be rejected, and some non-tomato images may pass.
+- A cleaner solution would be a dedicated "Not a leaf / Other" class trained in the model.
 
 ---
 
 ## 🔮 Future Improvements
 
-- Support more plant species
-- Mobile application
-- Real-time camera detection
-- Fertilizer recommendation system
-- Weather-based disease prediction
+- Add a "Not a leaf / Other" class to the model
+- Support more plant species (the full 38 PlantVillage classes)
 - Multi-language support
+- Batch prediction and downloadable report
+- Mobile application
 
 ---
 
-## 👩‍💻 Author
-
-**Anshika Gangwar**
-
-Machine Learning & Deep Learning Project
+## 👥 Authors
+- **[cherradi salma]**: model (transfer learning, augmentation, threshold)
+- **[chaaboud siham]**: application and explainability (Grad-CAM, top-3, camera, domain check)
 
 ---
 
